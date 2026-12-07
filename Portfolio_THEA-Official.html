@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UT SOTHEA - Graphic Designer & Video Editor Portfolio</title>
+    <!-- ភ្ជាប់ Font បែបភាពយន្ត (Cinzel & Montserrat) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ការកំណត់ទូទៅ និងផ្ទៃខាងក្រោយបែបភាពយន្ត */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #08080a;
+            /* បង្កើតពន្លឺចាំងបែប Spotlight នៅកណ្តាល និងងងឹតនៅគែម (Vignette) */
+            background-image: 
+                radial-gradient(circle at 50% 25%, rgba(0, 87, 255, 0.14) 0%, rgba(10, 10, 12, 0.96) 75%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+            color: #f4f4f0;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* បន្ទាត់ខ្សែភាពយន្ត (Film Strip Effect) នៅផ្នែកខាងលើ និងក្រោម */
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #111 0px,
+                #111 15px,
+                #2a2a2e 15px,
+                #2a2a2e 25px
+            );
+            z-index: 100;
+            opacity: 0.8;
+        }
+        body::before { top: 0; border-bottom: 1px solid #333; }
+        body::after { bottom: 0; border-top: 1px solid #333; }
+
+        /* ប្រអប់ផ្ទុកមាតិកាកណ្តាល */
+        .container {
+            max-width: 1150px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            z-index: 1;
+        }
+
+        /* រចនាបថរូបភាពនីមួយៗ ជាមួយ Outer Glow ពណ៌ខៀវដូចប៊ូតុង */
+        .image-frame {
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+            background-color: #141416;
+            border: 1px solid rgba(77, 136, 255, 0.65);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.85),
+                0 0 28px rgba(0, 87, 255, 0.45),
+                inset 0 0 12px rgba(0, 87, 255, 0.25);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+
+        .image-frame:hover {
+            transform: translateY(-5px);
+            border-color: #80aaff;
+            box-shadow: 
+                0 22px 55px rgba(0, 0, 0, 0.95),
+                0 0 42px rgba(0, 87, 255, 0.78),
+                inset 0 0 15px rgba(77, 136, 255, 0.35);
+        }
+
+        .image-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* រូបទី ១ ធំនៅខាងលើ (មិនប៉ះពាល់ modal) */
+        .hero-image {
+            width: 100%;
+        }
+
+        /* ជួរសម្រាប់រូបទី ២ និងទី ៣ នៅទន្ទឹមគ្នា */
+        .grid-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            width: 100%;
+        }
+
+        /* រូបភាពដែលអាចចុចបើកមើលបាន (រូបទី២ និងទី៣) */
+        .clickable-card {
+            cursor: pointer;
+        }
+
+        /* ពន្លឺរត់កាត់រូបទី២ និងទី៣ ពេលដាក់ Mouse លើ */
+        .clickable-card::after {
+            content: '';
+            position: absolute;
+            top: -15%;
+            left: -115%;
+            width: 55%;
+            height: 130%;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(128, 170, 255, 0.08) 30%,
+                rgba(255, 255, 255, 0.42) 50%,
+                rgba(128, 170, 255, 0.08) 70%,
+                transparent 100%
+            );
+            transform: skewX(-18deg);
+            transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .clickable-card:hover::after {
+            left: 145%;
+        }
+
+        .clickable-card img {
+            transition: transform 0.45s ease, filter 0.35s ease;
+        }
+
+        .clickable-card:hover img {
+            transform: scale(1.03);
+            filter: brightness(0.86);
+        }
+
+        /* ផ្លាកអក្សរនៅផ្នែកខាងក្រោមកណ្តាលនៃរូបទី២ និងទី៣ ជាមួយពន្លឺ Highlight ដូចប៊ូតុង */
+        .card-caption {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 26px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0057ff 0%, #003cb3 100%);
+            border: 1px solid #4d88ff;
+            border-radius: 5px;
+            box-shadow: 0 8px 25px rgba(0, 87, 255, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            white-space: nowrap;
+            pointer-events: none;
+            transition: all 0.35s ease;
+            z-index: 2;
+        }
+
+        .clickable-card:hover .card-caption {
+            background: linear-gradient(135deg, #1a6aff 0%, #004de6 100%);
+            border-color: #80aaff;
+            box-shadow: 0 12px 32px rgba(0, 87, 255, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+            transform: translateX(-50%) translateY(-3px) scale(1.04);
+        }
+
+        /* ផ្នែកប៊ូតុងខាងក្រោម */
+        .cta-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* ប៊ូតុងពណ៌ខៀវ Behance បែបភាពយន្ត */
+        .behance-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 46px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0057ff 0%, #003cb3 100%);
+            border: 1px solid #4d88ff;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0, 87, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: all 0.35s ease;
+            overflow: hidden;
+        }
+
+        /* ពន្លឺរត់កាត់ប៊ូតុងពេលដាក់ Mouse លើ */
+        .behance-btn::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -120%;
+            width: 65%;
+            height: 140%;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.15) 35%,
+                rgba(255, 255, 255, 0.65) 50%,
+                rgba(255, 255, 255, 0.15) 65%,
+                transparent 100%
+            );
+            transform: skewX(-18deg);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .behance-btn:hover {
+            background: linear-gradient(135deg, #1a6aff 0%, #004de6 100%);
+            border-color: #80aaff;
+            box-shadow: 0 15px 42px rgba(0, 87, 255, 0.8), 0 0 24px rgba(128, 170, 255, 0.45);
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .behance-btn:hover::before {
+            left: 140%;
+        }
+
+        /* និមិត្តសញ្ញា Bē តូចនៅក្នុងប៊ូតុង */
+        .behance-badge {
+            background-color: #ffffff;
+            color: #0057ff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0;
+            padding: 3px 7px;
+            border-radius: 3px;
+            line-height: 1;
+        }
+
+        /* ផ្ទាំងបង្ហាញតែរូបភាពដែលបានដាក់ពេលចុច (Lightbox Modal) */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 5, 8, 0.92);
+            backdrop-filter: blur(6px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 1050px;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #4d88ff;
+            box-shadow: 0 0 50px rgba(0, 87, 255, 0.65), 0 25px 70px rgba(0, 0, 0, 0.95);
+            background: #101218;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        .lightbox-modal.active .lightbox-content {
+            transform: scale(1);
+        }
+
+        .lightbox-content img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 22px;
+            right: 26px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid #4d88ff;
+            background: linear-gradient(135deg, #0057ff 0%, #003cb3 100%);
+            color: #ffffff;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 87, 255, 0.7);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            z-index: 1000;
+        }
+
+        .lightbox-close:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 87, 255, 0.95);
+        }
+
+        /* កែសម្រួលសម្រាប់អេក្រង់ទូរស័ព្ទ (Responsive) */
+        @media (max-width: 768px) {
+            body {
+                padding: 30px 15px;
+            }
+            .grid-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .card-caption {
+                bottom: 14px;
+                padding: 8px 20px;
+                font-size: 0.8rem;
+                letter-spacing: 2px;
+            }
+            .behance-btn {
+                padding: 16px 28px;
+                font-size: 0.95rem;
+                letter-spacing: 2px;
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- រូបទី ១ ធំនៅខាងលើ (មិនប៉ះពាល់ modal) -->
+        <div class="image-frame hero-image">
+            <img src="Portfolio-Graphic-Design_THEA-Official.jpg" alt="UT Sothea Portfolio Cover">
+        </div>
+
+        <!-- រូបទី ២ និងទី ៣ នៅទន្ទឹមគ្នាខាងក្រោម -->
+        <div class="grid-row">
+            <div class="image-frame clickable-card" onclick="openLightbox('Portfolio-Graphic-Design_THEA-Official_2.jpg', 'CLICK TO VIEW')">
+                <img src="Portfolio-Graphic-Design_THEA-Official_2.jpg" alt="UT Sothea Experience">
+                <div class="card-caption">CLICK TO VIEW</div>
+            </div>
+
+            <div class="image-frame clickable-card" onclick="openLightbox('Portfolio-Graphic-Design_THEA-Official_1.jpg', 'CLICK TO VIEW')">
+                <img src="Portfolio-Graphic-Design_THEA-Official_1.jpg" alt="UT Sothea About Me & Education">
+                <div class="card-caption">CLICK TO VIEW</div>
+            </div>
+        </div>
+
+        <!-- ប៊ូតុង Behance ពណ៌ខៀវ -->
+        <div class="cta-section">
+            <a href="https://www.behance.net/utsothea" target="_blank" rel="noopener noreferrer" class="behance-btn">
+                <span class="behance-badge">Bē</span>
+                <span>VIEW MY PORTFOLIO</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ផ្ទាំងបង្ហាញតែរូបភាពដែលបានដាក់ពេលចុចលើរូបទី២ ឬរូបទី៣ -->
+    <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox(event)" aria-label="Close">&times;</button>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="Preview">
+        </div>
+    </div>
+
+    <script>
+        function openLightbox(src, title) {
+            const modal = document.getElementById('lightboxModal');
+            const img = document.getElementById('lightboxImg');
+
+            img.src = src;
+            img.alt = title;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox(event) {
+            if (event) event.stopPropagation();
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+
+</body>
+</html>
